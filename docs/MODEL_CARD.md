@@ -15,7 +15,11 @@ is kept and can be loaded with
 A comparison model trained without any filaments (`mix3nofil-v1`) is also
 selectable with `version="mix3nofil-v1"`. It is not the default and is less
 accurate than the default (validation median error 0.84% of the peak against
-0.52%; 14.8% against 5.4% at z_s 0.2–0.3).
+0.52%; 14.8% against 5.4% at z_s 0.2–0.3). `version="mix3nofil-v2"` is the same
+comparison model with smoothed low-redshift training targets and a wider left-edge
+guard tolerance; it is better at z_s below 0.5 (validation median 11.4% against 14.8% at
+z_s 0.2–0.3) and still about twice as inaccurate as the default there, because the
+no-filament PDF has a very steep left wall.
 
 ## Inputs
 

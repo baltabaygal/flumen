@@ -1,5 +1,25 @@
 # Provenance: Production Model v3
 
+## Analytic backend mix3nofil-v2: trained without filaments, smoothed low-z targets (selectable, installed 2026-11-30)
+
+`load_analytic_model(version="mix3nofil-v2")`, `model/checkpoints/analytic_mix3nofil_v2/`. Not the default. Same no-filament training
+set as `mix3nofil-v1`, with two changes made after the v1 low-z study (`stochastic_wl_analytic/tmp/nofil/HANDOFF.md`):
+
+- **Smoothed targets**: the VP-inversion ringing on the right flank (to ln mu 0.25) of 182 low-z VP configurations is replaced by a
+  cubic spline in ln P (`tmp/nofil/smooth_lowz.py`; max change 3.4e-4 of the peak). Originals are kept. A numerics test on three
+  configs (finer ellipticity angles, a higher k-reach cap, a dense k_kappa grid) moved the PDFs by under 1 %, so the stored data are converged.
+- **Left-guard rise tolerance 0.1** (`RISE_TOL_BY_CKPT`; v1 uses 0, silu-final-v2 1e-2). The no-filament PDF has a left wall about 3 times
+  steeper than filF's, the flow ripples next to it, and the zero-tolerance guard anchored an edge law at the peak (a plateau or ramp,
+  up to 56 % of the peak at z_s 0.2-0.3; regression test in `evaluation/test_analytic_mix3nofil_v2.py`).
+- **Training**: the mix3 recipe unchanged (`learning/run_mix3nofilsm.sh`, seeds 0-7, train-only, SiLU body).
+- **Export check**: `learning/verify_mix3nofilsm_flumen.py --installed`: equal to the training-side emulator (with the same rise
+  tolerance) to 5e-16 of the peak and 1.4e-11 in N10. Goldens: `evaluation/analytic_mix3nofil_v2_goldens.json`.
+- **Validation accuracy** (1,087 configs, own targets; median / 95th percentile of max error as % of the peak; v1, mix3filF in brackets):
+  all 0.61 / 6.5 (0.84 / 7.5; 0.52 / 2.8); z_s 0.2-0.3 11.4 / 44 (14.8 / 53; 5.4 / 26); 0.3-0.5 4.2 / 25 (5.0 / 25; 2.4 / 12);
+  0.5-0.7 3.1 / 15 (2.5 / 18; 1.3 / 5.3); 0.7-1.0 2.8 / 7.3 (2.3 / 7.7; 1.1 / 2.9); above 1.5 0.53 / 1.4 (0.77 / 1.6; 0.47 / 1.0).
+  The low-z error is the steep wall: a placement error of a few hundredths of a width costs up to 50 % of the peak pointwise.
+  No test-split scoring.
+
 ## Analytic backend mix3nofil-v1: trained without filaments (selectable comparison model, installed 2026-11-30)
 
 `load_analytic_model(version="mix3nofil-v1")`, `model/checkpoints/analytic_mix3nofil_v1/`. Not the default: the default stays
