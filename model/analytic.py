@@ -21,11 +21,13 @@ CKPT_ROOT = Path(__file__).resolve().parent / "checkpoints"
 #   "mix3filF-v1": DEFAULT since 0.7.0 (2026-11-20). mix3 recipe (8-seed SiLU ensemble, gauss + vp closures, z_s 0.2-12,
 #                  train-only) on the training set regenerated with the halo-filament overlap correction (filament
 #                  density x [1 - F(M_f, z)], referee point 4 of A&A aa63347-26).
+#   "mix3nofil-v1": comparison model (2026-11-30): mix3 recipe on the training set built WITHOUT filaments. Selectable only.
 #   "mix3-v1":     the default of 0.5.0-0.6.0 (2026-10-26), filaments NOT corrected; kept, selectable by version.
 #   "silu-final-v2": 8-seed SiLU-conditioner ensemble (seeds 0-7), mix1 data (gauss + vp closures, z_s 0.2-12), train+validation (2026-10-23)
 #   "silu-final-v1": its first 4 seeds (0-3), identical weights (2026-10-23)
 ANALYTIC_VERSIONS = {"silu-final-v1": "analytic_silu_v1", "silu-final-v2": "analytic_silu_v2", "mix3-v1": "analytic_mix3_v1",
-                     "mix3filF-v1": "analytic_mix3filF_v1", "analytic": "analytic_mix3filF_v1"}
+                     "mix3filF-v1": "analytic_mix3filF_v1", "mix3nofil-v1": "analytic_mix3nofil_v1",
+                     "analytic": "analytic_mix3filF_v1"}
 DEFAULT_ARTIFACT_VERSION = "mix3filF-v1"     # the artifact behind the "analytic" alias
 DEFAULT_VERSION = "analytic"
 CKPT_DIR = CKPT_ROOT / ANALYTIC_VERSIONS[DEFAULT_VERSION]

@@ -1,5 +1,24 @@
 # Provenance: Production Model v3
 
+## Analytic backend mix3nofil-v1: trained without filaments (selectable comparison model, installed 2026-11-30)
+
+`load_analytic_model(version="mix3nofil-v1")`, `model/checkpoints/analytic_mix3nofil_v1/`. Not the default: the default stays
+`mix3filF-v1`. Requested by the supervisor to show what the filaments contribute.
+
+- **Training data**: the 4,372 mix3 configurations regenerated on the KBFI cluster with the filament sector removed
+  (`SGL_TS_CHAIN=-fil`: halos + ellipticity + subhalos + clustering). Config 4171 had VP-inversion ringing on its right
+  flank, replaced by a spline fit of ln P (max change 9e-5 of the peak). `meta.json` keeps the assembler's `filF` record,
+  which is inert here (N_fil = 0).
+- **Training**: the mix3 recipe unchanged (`learning/run_mix3nofil.sh`, seeds 0-7, train-only, SiLU body).
+- **Export check**: `learning/verify_mix3nofil_flumen.py --installed`: installed model equals the training-side
+  emulator to 5e-16 of the peak (120 validation PDFs), 1e-11 in N10. Goldens: `evaluation/analytic_mix3nofil_goldens.json`.
+- **Validation accuracy** (1,087 configs, own chain targets): median max error 0.84 % of the peak (mix3filF-v1: 0.52 %),
+  95th percentile 7.5 % (2.8 %), median KL 2.6e-5 (1.3e-5). At z_s 0.2-0.3 the median is 14.8 % (5.4 %). Context
+  predictors are about 1.6 times less accurate than for mix3filF-v1. No test-split scoring.
+- **Effect of removing filaments** (vs mix3filF training PDFs): sigma_DL median -1.8 %, mean convergence median -27 %.
+- **Full record**: `stochastic_wl_analytic/tmp/nofil/NOTES.md`.
+
+
 ## Analytic backend mix3filF-v1: halo-filament overlap correction (FLUMEN 0.7.0, installed 2026-11-20)
 
 The default analytic backend (`backend="analytic"`, artifact `mix3filF-v1`, `model/checkpoints/analytic_mix3filF_v1/`)

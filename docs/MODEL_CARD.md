@@ -12,6 +12,10 @@ PDF: at Planck the source-plane width of ln(mu) drops by about 14% at z_s=1
 and 12% at z_s=3. The previous default (`mix3-v1`, filaments not corrected)
 is kept and can be loaded with
 `flumen.model.load_analytic_model(version="mix3-v1")`.
+A comparison model trained without any filaments (`mix3nofil-v1`) is also
+selectable with `version="mix3nofil-v1"`. It is not the default and is less
+accurate than the default (validation median error 0.84% of the peak against
+0.52%; 14.8% against 5.4% at z_s 0.2–0.3).
 
 ## Inputs
 
