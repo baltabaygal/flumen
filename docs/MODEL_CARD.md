@@ -17,9 +17,11 @@ selectable with `version="mix3nofil-v1"`. It is not the default and is less
 accurate than the default (validation median error 0.84% of the peak against
 0.52%; 14.8% against 5.4% at z_s 0.2–0.3). `version="mix3nofil-v2"` is the same
 comparison model with smoothed low-redshift training targets and a wider left-edge
-guard tolerance; it is better at z_s below 0.5 (validation median 11.4% against 14.8% at
-z_s 0.2–0.3) and still about twice as inaccurate as the default there, because the
-no-filament PDF has a very steep left wall.
+guard tolerance. The guard tolerance removes a failure of v1 at z_s below 0.3 (a flat
+plateau or ramp left of the peak). The smoothed targets do not give a measurable gain:
+single-seed errors of v1 and v2 differ by less than their seed-to-seed scatter (for
+example z_s 0.2–0.3: 21 ± 9% and 20 ± 6%). At low redshift both are about twice as
+inaccurate as the default, because the no-filament PDF has a very steep left wall.
 
 ## Inputs
 

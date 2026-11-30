@@ -22,7 +22,7 @@ CKPT_ROOT = Path(__file__).resolve().parent / "checkpoints"
 #                  train-only) on the training set regenerated with the halo-filament overlap correction (filament
 #                  density x [1 - F(M_f, z)], referee point 4 of A&A aa63347-26).
 #   "mix3nofil-v1": comparison model (2026-11-30): mix3 recipe on the training set built WITHOUT filaments. Selectable only.
-#   "mix3nofil-v2": the same with the low-z VP ringing of the targets smoothed and left-guard rise tolerance 0.1 (better at z_s < 0.5). Selectable only.
+#   "mix3nofil-v2": the same with the low-z VP ringing of the targets smoothed and left-guard rise tolerance 0.1 (removes the v1 plateau failures at z_s < 0.3; the smoothing itself is within seed noise). Selectable only.
 #   "mix3-v1":     the default of 0.5.0-0.6.0 (2026-10-26), filaments NOT corrected; kept, selectable by version.
 #   "silu-final-v2": 8-seed SiLU-conditioner ensemble (seeds 0-7), mix1 data (gauss + vp closures, z_s 0.2-12), train+validation (2026-10-23)
 #   "silu-final-v1": its first 4 seeds (0-3), identical weights (2026-10-23)
