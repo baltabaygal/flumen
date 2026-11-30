@@ -18,10 +18,13 @@ accurate than the default (validation median error 0.84% of the peak against
 0.52%; 14.8% against 5.4% at z_s 0.2–0.3). `version="mix3nofil-v2"` is the same
 comparison model with smoothed low-redshift training targets and a wider left-edge
 guard tolerance. The guard tolerance removes a failure of v1 at z_s below 0.3 (a flat
-plateau or ramp left of the peak). The smoothed targets do not give a measurable gain:
-single-seed errors of v1 and v2 differ by less than their seed-to-seed scatter (for
-example z_s 0.2–0.3: 21 ± 9% and 20 ± 6%). At low redshift both are about twice as
-inaccurate as the default, because the no-filament PDF has a very steep left wall.
+plateau or ramp left of the peak). Whether the smoothed targets help is not settled:
+two independently trained 8-seed v1 ensembles differ by up to 40% in a redshift band
+(z_s 0.3–0.5: 5.0% and 7.2%), v2 lies inside or just below that spread below z_s 0.5,
+is better above z_s 1.5 (0.53% against 0.77% and 0.86%) and worse at z_s 0.7–1.0, and a
+16-seed v1 ensemble matches v2 overall (0.60% against 0.61%). At low redshift both are
+about twice as inaccurate as the default, because the no-filament PDF has a very steep
+left wall.
 
 ## Inputs
 
