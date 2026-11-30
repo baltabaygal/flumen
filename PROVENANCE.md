@@ -26,6 +26,11 @@ set as `mix3nofil-v1`, with two changes made after the v1 low-z study (`stochast
   standard error everywhere. What is established is the guard fix: with rise tolerance 0.1 the plateau and ramp shapes (up to 56 % of the
   peak) and a 71 % outlier at z_s 1.83 disappear. Ensembling matters much more than either change (single seed 21 % against 14 % for the
   ensemble at z_s 0.2-0.3).
+- **Ensemble-level noise** (`tmp/nofil/eval_noise.py`, rise tolerance 0.1 for all; median error as % of the peak): two independently trained 8-seed
+  ensembles of the v1 recipe on the same data (seeds 0-7 and 8-15) differ by up to 40 % in a band: all 0.84 / 0.93; z_s 0.2-0.3 14.1 / 13.2; 0.3-0.5 5.0 / 7.2;
+  0.5-0.7 2.5 / 3.3; 0.7-1.0 2.3 / 2.4; above 1.5 0.77 / 0.86. All 16 v1 seeds together: 0.60, 12.3, 6.1, 2.2, 1.9, 0.55. v2 (8 seeds): 0.61, 11.4, 4.2, 3.1, 2.8, 0.53.
+  So v2 is inside or just below the v1 spread below z_s 0.5, better above z_s 1.5 (0.53 against 0.77 and 0.86), and worse at 0.7-1.0; it matches a 16-seed
+  v1 ensemble overall. The data do not separate the smoothed targets from the retrained context predictor (v2 has its own ctx fit; v1 and v1b share one) or from chance.
 
 ## Analytic backend mix3nofil-v1: trained without filaments (selectable comparison model, installed 2026-11-30)
 
