@@ -19,6 +19,13 @@ set as `mix3nofil-v1`, with two changes made after the v1 low-z study (`stochast
   0.5-0.7 3.1 / 15 (2.5 / 18; 1.3 / 5.3); 0.7-1.0 2.8 / 7.3 (2.3 / 7.7; 1.1 / 2.9); above 1.5 0.53 / 1.4 (0.77 / 1.6; 0.47 / 1.0).
   The low-z error is the steep wall: a placement error of a few hundredths of a width costs up to 50 % of the peak pointwise.
   No test-split scoring.
+- **Retraining noise (correction, 2026-11-30)**: the v2 versus v1 differences above are NOT shown to come from the smoothed targets.
+  Scoring each of the 8 seeds alone (`stochastic_wl_analytic/tmp/nofil/seed_spread.py`, both with rise tolerance 0.1), the median
+  error as % of the peak is, mean +- std over seeds, v1 / v2: z_s 0.2-0.3 21.2 +- 8.8 / 20.1 +- 5.7; 0.3-0.5 8.9 +- 2.2 / 9.4 +- 2.7;
+  0.5-0.7 5.1 +- 1.4 / 6.0 +- 1.4; 0.7-1.0 4.4 +- 0.8 / 5.0 +- 0.9; above 1.5 1.71 +- 0.45 / 1.55 +- 0.23. The differences are within about one
+  standard error everywhere. What is established is the guard fix: with rise tolerance 0.1 the plateau and ramp shapes (up to 56 % of the
+  peak) and a 71 % outlier at z_s 1.83 disappear. Ensembling matters much more than either change (single seed 21 % against 14 % for the
+  ensemble at z_s 0.2-0.3).
 
 ## Analytic backend mix3nofil-v1: trained without filaments (selectable comparison model, installed 2026-11-30)
 
