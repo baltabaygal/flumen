@@ -12,22 +12,16 @@ PDF: at Planck the source-plane width of ln(mu) drops by about 14% at z_s=1
 and 12% at z_s=3. The previous default (`mix3-v1`, filaments not corrected)
 is kept and can be loaded with
 `flumen.model.load_analytic_model(version="mix3-v1")`.
-A comparison model trained without any filaments (`mix3nofil-v1`) is also
-selectable with `version="mix3nofil-v1"`. It is not the default and is less
-accurate than the default (validation median error 0.84% of the peak against
-0.52%; 14.8% against 5.4% at z_s 0.2–0.3). `version="mix3nofil-v2"` is the same
-comparison model with smoothed low-redshift training targets and a wider left-edge
-guard tolerance. The guard tolerance removes a failure of v1 at z_s below 0.3 (a flat
-plateau or ramp left of the peak). Whether the smoothed targets help is not settled:
-two independently trained 8-seed v1 ensembles differ by up to 40% in a redshift band
-(z_s 0.3–0.5: 5.0% and 7.2%), v2 lies inside or just below that spread below z_s 0.5,
-is better above z_s 1.5 (0.53% against 0.77% and 0.86%) and worse at z_s 0.7–1.0, and a
-16-seed v1 ensemble matches v2 overall (0.60% against 0.61%). `version="mix3nofil-v3"`
-adds 300 extra training configurations at z_s 0.2–0.35 and is the version to use below
-z_s 0.5: at z_s 0.2–0.3 its validation median error is 8.0% of the peak (v1 and its
-retraining: 14.1% and 13.2%; default 5.4%) and the 95th percentile and worst case are about
-half of v1's (21% and 22%, against 41–44% and 53–62%). Above z_s 1 it is no better than v1.
-The remaining low-redshift error comes from the very steep left wall of the no-filament PDF.
+A comparison model trained without any filaments is selectable with
+`version="mix3nofil-v3"` (a model card of its own is in `PROVENANCE.md`). It is not the
+default and is less accurate than the default: validation median error 0.9% of the peak
+against 0.5%, and 8.0% against 5.4% at z_s 0.2–0.3 (95th percentile 21% against 26%). Its
+training set has 300 extra configurations at z_s 0.2–0.35, and its left-edge guard uses a
+wider tolerance, which removes a failure (a flat plateau or ramp left of the peak) seen
+without it at z_s below 0.3. Above z_s 1 the extra data gives no gain over training
+on the original set alone, and retraining noise between identical 8-seed ensembles is up to 40%
+of a redshift band's median error. The remaining low-redshift error comes from the very
+steep left wall of the no-filament PDF, which sits close to the empty-beam cutoff.
 
 ## Inputs
 

@@ -1,6 +1,6 @@
 {
   "version": "mix3nofil-v3",
-  "exported": "2026-12-01T18:53:59+0100",
+  "exported": "2026-12-01T19:12:42+0100",
   "seeds": [
     0,
     1,
@@ -11,7 +11,7 @@
     6,
     7
   ],
-  "description": "mix3 recipe (8-seed SiLU ensemble + ctx, mixed Gaussian/VP targets, z_s 0.2-12, train-only, validation checkpoint selection) on the training set regenerated WITHOUT filaments (halos + ellipticity + subhalos + clustering; SGL_TS_CHAIN=-fil). 4672 configurations: the 4372 of v1 plus 300 extra training-only configurations at z_s 0.2-0.35 (tmp/nofil, experiments/lowz_extra/design_ext3.json); the right flank of 11 of the extra configurations (broken tails from VP-inversion ringing) is replaced by a spline fit. Left-guard rise tolerance 0.1.",
+  "description": "mix3 recipe (8-seed SiLU ensemble + ctx, mixed Gaussian/VP targets, z_s 0.2-12, train-only, validation checkpoint selection) on the training set regenerated WITHOUT filaments (halos + ellipticity + subhalos + clustering; SGL_TS_CHAIN=-fil). 4672 configurations: a first set of 4372 plus 300 extra training-only configurations at z_s 0.2-0.35 (tmp/nofil, experiments/lowz_extra/design_ext3.json); the right flank of 11 of the extra configurations (broken tails from VP-inversion ringing) is replaced by a spline fit. Left-guard rise tolerance 0.1.",
   "chain": "-fil",
   "excluded_ids": [],
   "sources": {
@@ -58,12 +58,12 @@
   "limitations": [
     "No filaments: a model variant requested for comparison, not the FLUMEN default (mix3filF-v1).",
     "z_s < 0.5 depends on the r200 halo-edge choice.",
-    "Training set: 2497 train / 1087 validation / 1088 test (validation and test identical to mix3nofil-v1); 268 train configurations below z_s 0.3 (v1: 49). Eleven extra configurations (ids 4631 4648 4712 4719 4760 4793 4809 4812 4834 4874 4908) had broken tails (VP-inversion ringing, as config 4171 in v1); their right flank (to ln mu 0.25) is replaced by a cubic spline in ln P (max change 4.4e-4 of the peak; tmp/nofil/smooth_lowz.py), as config 4171 in v1. No other smoothing.",
+    "Training set: 2497 train / 1087 validation / 1088 test (validation and test as in the first set of 4372); 268 train configurations below z_s 0.3 (first set: 49). Eleven extra configurations (ids 4631 4648 4712 4719 4760 4793 4809 4812 4834 4874 4908) had broken tails (VP-inversion ringing, as config 4171 in the first set); their right flank (to ln mu 0.25) is replaced by a cubic spline in ln P (max change 4.4e-4 of the peak; tmp/nofil/smooth_lowz.py), as config 4171 in the first set. No other smoothing.",
     "Left guard: rise tolerance 0.1 in ln P (older versions: 0 or 1e-2). The no-filament PDF has a left wall about 3x steeper than filF's; the flow ripples next to it, and with a tighter tolerance the guard anchored an edge law at the peak (plateau or ramp, up to 56% of the peak).",
     "Sharp left wall at low z_s: the pointwise error is the wall slope times a placement error of a few hundredths of a width, up to about 50% of the peak.",
     "Lower-edge negativity of the Gaussian closure is larger than with filaments (395 vs 96 configs below -1e-5 of the peak); handled by the assembler's edge cleaning.",
-    "Context-predictor errors about 1.6x those of mix3filF-v1 (ln s test median 4.7e-3 vs 3.0e-3).",
-    "Validation emulation accuracy (8-seed ensemble, 1087 configs, rise_tol 0.1; median / p95 / max of max|dP|/peak; mix3filF and the two independent v1 ensembles in brackets): all 0.91 / 5.7 / 22% (0.52 / 2.8 / 46%; 0.84 and 0.93 / 7.5 and 7.1 / 62 and 53%); z_s 0.2-0.3 8.0 / 21 / 22% (5.4 / 26 / 46%; 14.1 and 13.2 / 44 and 41 / 62 and 53%); 0.3-0.5 4.5 / 12 / 17% (2.4 / 12 / 21%; 5.0 and 7.2); 0.5-0.7 3.1 / 14 / 19% (1.3 / 5.3 / 7.5%); 0.7-1.0 2.3 / 8.8 / 14% (1.1 / 2.9 / 3.6%); 1.0-1.5 1.4 / 5.3 / 11% (0.8 / 3.1 / 4.1%); above 1.5 0.83 / 1.7 / 13% (0.47 / 1.0 / 5.5%). Retraining noise between identical 8-seed ensembles is up to 40% of a band's median.",
+    "Context-predictor errors about 1.7x those of mix3filF-v1 (ln s test median 5.1e-3 vs 3.0e-3).",
+    "Validation emulation accuracy (8-seed ensemble, 1087 configs, rise_tol 0.1; median / p95 / max of max|dP|/peak; mix3filF and two independent 8-seed ensembles trained on the first set only, in brackets): all 0.91 / 5.7 / 22% (0.52 / 2.8 / 46%; 0.84 and 0.93 / 7.5 and 7.1 / 62 and 53%); z_s 0.2-0.3 8.0 / 21 / 22% (5.4 / 26 / 46%; 14.1 and 13.2 / 44 and 41 / 62 and 53%); 0.3-0.5 4.5 / 12 / 17% (2.4 / 12 / 21%; 5.0 and 7.2); 0.5-0.7 3.1 / 14 / 19% (1.3 / 5.3 / 7.5%); 0.7-1.0 2.3 / 8.8 / 14% (1.1 / 2.9 / 3.6%); 1.0-1.5 1.4 / 5.3 / 11% (0.8 / 3.1 / 4.1%); above 1.5 0.83 / 1.7 / 13% (0.47 / 1.0 / 5.5%). Retraining noise between identical 8-seed ensembles is up to 40% of a band's median.",
     "Scored on validation; no test scoring."
   ],
   "records": [
