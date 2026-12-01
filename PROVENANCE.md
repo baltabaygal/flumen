@@ -1,5 +1,94 @@
 # Provenance: Production Model v3
 
+## Analytic backend mix3nofil-v3: trained without filaments, extra low-z_s training data (selectable, installed 2026-12-01)
+
+`load_analytic_model(version="mix3nofil-v3")`, `model/checkpoints/analytic_mix3nofil_v3/`. Not the default. This is the no-filament version to use
+below z_s 0.5. Recipe as the default (`learning/run_mix3nofilx.sh`, seeds 0-7, train-only, SiLU body):
+
+- **Training data**: a first no-filament set of 4,372 configurations (the mix3 design, chain without filaments, regenerated on the KBFI cluster 2026-11-27) plus 300 extra training-only no-filament configurations at z_s 0.2-0.35 (126 below 0.25, 93 at 0.25-0.3, 81 at
+  0.3-0.35; `experiments/lowz_extra/design_ext3.json`, regenerated on the KBFI cluster 2026-12-01, same chain and source hash). Validation and test sets are
+  unchanged. Training configs below z_s 0.3: 268 (first set: 49). Eleven of the extra configurations had broken tails (VP-inversion ringing, the failure of config 4171
+  in the first set); their right flank is replaced by a spline in ln P (max change 4.4e-4 of the peak). No other smoothing.
+- **Left-guard rise tolerance 0.1** (`RISE_TOL_BY_CKPT`; older checkpoints use 0 or 1e-2). The no-filament PDF has a very steep left wall, the flow ripples beside it, and with a tighter tolerance the guard anchored an edge law at the peak: a plateau or ramp, up to 56 % of the peak at z_s 0.2-0.3, and a 71 % outlier at z_s 1.83.
+- **Export check**: `learning/verify_mix3nofilx_flumen.py --installed`: equal to the training-side emulator to 1e-15 of the peak and 3.9e-12 in N10.
+  Goldens: `evaluation/analytic_mix3nofil_v3_goldens.json`; tests in `evaluation/test_analytic_mix3nofil_v3.py`.
+- **Validation accuracy** (1,087 configs, own targets, rise tolerance 0.1; median / 95th percentile / maximum of max error as % of the peak; mix3filF, then the
+  two independent 8-seed ensembles trained on the first set only, in brackets): all 0.91 / 5.7 / 22 (0.52 / 2.8 / 46; 0.84 and 0.93 / 7.5 and 7.1 / 62 and 53);
+  z_s 0.2-0.3 8.0 / 21 / 22 (5.4 / 26 / 46; 14.1 and 13.2 / 44 and 41 / 62 and 53); 0.3-0.5 4.5 / 12 / 17 (2.4 / 12 / 21; 5.0 and 7.2); 0.5-0.7 3.1 / 14 / 19
+  (1.3 / 5.3 / 7.5); 0.7-1.0 2.3 / 8.8 / 14 (1.1 / 2.9 / 3.6); 1.0-1.5 1.4 / 5.3 / 11 (0.8 / 3.1 / 4.1); above 1.5 0.83 / 1.7 / 13 (0.47 / 1.0 / 5.5).
+  Single seeds at z_s 0.2-0.3: 14.4 +- 4.5 against 21.2 +- 8.8 for the first set only (difference -6.8, standard error 3.5). Above z_s 1.0 there is no gain and a hint of a
+  regression (1.0-1.5 single seeds 3.5 +- 0.6 against 2.8 +- 0.6). Retraining noise between identical ensembles is up to 40 % of a band's median, so only the
+  z_s 0.2-0.3 gain and the smaller 95th-percentile and maximum errors below z_s 0.5 are clearly outside it. No test-split scoring.
+- **What is left at low z_s**: the no-filament PDF is nearly a step at the empty-beam bound (the peak lies 0.15 widths above it); a placement error of a few
+  hundredths of a width costs up to 20 % of the peak pointwise. Median error at z_s 0.2-0.3 is about 1.5 times the default's.
+
+## Analytic backend mix3filF-v1: halo-filament overlap correction (FLUMEN 0.7.0, installed 2026-11-20)
+
+The default analytic backend (`backend="analytic"`, artifact `mix3filF-v1`, `model/checkpoints/analytic_mix3filF_v1/`)
+replaces `mix3-v1` as the default. `mix3-v1` is kept unchanged in `model/checkpoints/analytic_mix3_v1/` and loads with
+`load_analytic_model(version="mix3-v1")`; its tests are pinned to that version (`evaluation/test_analytic_mix3.py`).
+
+- **Physics change**: the same correction as the MC backend v3.1 below, ported to the semi-analytic chain
+  (`stochastic_wl_analytic` commit 79b3993, `analytic/filament_overlap.py`, switch `SGL_FILF=1`). F is built per
+  cosmology from the same walk table G (SHA-256 `14d40768...3f2c`) and closed per z to the chain's own halo
+  fraction. The analytic chain keeps its filament treatment (every filament counted, no convergence threshold).
+  In the engine's threshold mode the port reproduces the MC change of sigma_DL at Planck (-10.34 / -7.88 % vs MC
+  -10.28 / -8.04 % at z_s = 1 / 3); in the default treatment the change is -13.9 / -12.0 %.
+- **Training data**: the 4,372 mix3 configurations (3,826 Gaussian + 546 VP closure; same design, setting aggr2p,
+  splits 2,197 / 1,087 / 1,088) regenerated with the correction on the KBFI cluster (2026-11-19/20). Every
+  config records the correction; with it off the cluster code reproduces the stored mix3 configs to 1e-12 of the
+  peak. Assembled with the mix3 settings (`learning/assemble.py --tag mix3filF`).
+- **Training**: the mix3 recipe unchanged (`learning/run_mix3filF.sh`: ctx `--anchors all`, SiLU body, seeds 0-7,
+  train-only, validation checkpoint selection).
+- **Export check**: `learning/verify_mix3filF_flumen.py --installed`: the installed model equals the training-side
+  emulator to 3.8e-16 of the peak (120 validation PDFs) and 6.3e-12 in N10; goldens in
+  `evaluation/analytic_mix3filF_goldens.json` come from the training side. Record:
+  `model/FREEZE_analytic_mix3filF-v1.json`, `qualification/analytic_mix3filF_export_verification.json`.
+- **Validation accuracy** (each model against its own chain targets, 1,087 configs): median max error 0.52 % of
+  the peak (mix3-v1: 0.30 %), 95th percentile 2.8 % (1.6 %), median KL 1.3e-5 (4.5e-6). Largest errors at
+  z_s < 0.4 (narrow VP peaks, up to 46 % of the peak). No test-split scoring. Low-z N10 not re-checked.
+- **Effect at Planck** (source plane): peak of P(ln mu) 8.4 -> 12.4 (z_s = 1), 3.07 -> 3.85 (z_s = 3); width of
+  ln mu (|ln mu| <= 1) 0.067 -> 0.058 and 0.161 -> 0.142.
+- **Full record**: `stochastic_wl_analytic/tmp/filF/NOTES.md`.
+
+---
+
+## MC backend v3.1: halo-filament overlap correction (FLUMEN 0.6.0, installed 2026-11-19)
+
+The MC backend (`backend="mc"`) now ships the v3.1 checkpoint and context fits. They replace the
+v3 files described in sections 1-4 below, which remain in git history (FLUMEN 0.5.0).
+
+- **Physics change**: each filament's density is multiplied by [1 - F(M_f, z)], where F is the mass
+  fraction of a filament already inside halos above 1e7 Msun, from excursion-set walks. F is built per
+  cosmology from a universal walk table G(S_f/dc^2, S_min/dc^2) and rescaled at each z so that the
+  removed filament mass equals the engine's halo fraction f_h. The factor enters both the filament
+  threshold count and the sampled filament convergence. This removes the halo-filament double counting
+  raised by the A&A referee (aa63347-26, point 4).
+- **Training data**: the same v3 designs, seeds and settings as v3 (3,695 / 1,088 / 1,089 configs,
+  40k rays per config, kappa_anchor 0, cons16), regenerated with the corrected engine. With the
+  correction switched off, the engine reproduces the v3 training rows exactly.
+- **Training**: the v3 recipe unchanged (`train_single_body.py --arm margin_d0.05`, seed 0, 8 epochs).
+  The same run on the old data reproduces the v3 weights bit for bit.
+- **Checkpoint**: `model/checkpoints/single_body_gauss.pt`, SHA-256
+  `7644d5fe64b9b8599cb0cb6e767fc01a38d6d04c0c93c23a499421fc7a6074e8` (v3 was `a16f5423...e5a6e5`).
+- **Context fits**: `model/calibration/context_fits.json`, SHA-256
+  `41f050596ccec282d07abfdd6202ec255807961740b19870e4394ea2d4a4f604`. Test-split errors: s median
+  relative 1.01 % (95 %: 2.72 %), m 0.00033, kbar 1.15 %, y_b 0.0170.
+- **Held-out test (1,089 configs, new data)**: ACE KL median 0.00482 (p90 0.00735, max 0.0302),
+  quantile KL median 0.00139, KS median 1.63 % (max 7.90 %), TV median 3.30 % (max 8.47 %),
+  tail slope at mu = 1e3 median -2.00001, max |<1/mu> - 1| = 6.7e-5. The v3 model scored on the
+  same new test set gives ACE KL median 0.0234 and KS median 5.0 %.
+- **Effect at Planck** (source plane): sigma_DL 0.03440 -> 0.03065 at z_s = 1 (-10.9 %) and
+  0.07972 -> 0.07271 at z_s = 3 (-8.8 %). The corrected Monte Carlo itself changes by -10.3 % and -8.0 %.
+- **Not updated**: `evaluation/results/`, `qualification/` and sections 1-4 below describe v3.
+  The analytic backend (default) does not include the correction yet.
+- **Full record**: `flumen_paper/referee_response/production_filF/NOTES.md` (engine patch, G table,
+  data generation, training and evaluation logs).
+
+---
+
+## v3 (FLUMEN up to 0.5.0)
+
 - **Release Date**: 2026-09-14
 - **Model Version**: `3.0.0` (Production Shipped)
 - **Architecture**: Single-body SOSPF normalizing flow with Gaussian base distribution, margin-buffered empty-beam cutoff ($\delta=0.05$, $\epsilon_b=0.02$), and smooth $C^\infty$ asymptotic relaxation bridge ($h = 1.0/s$) to asymptotic $\mu^{-2.0000}$ tail.
@@ -98,4 +187,4 @@ Freeze and verification record: model/FREEZE_analytic_mix3-v1.json.
 Original mix1 checkpoints and historical golden regressions are preserved.
 This local promotion does not publish a package release or make a git commit.
 
-Public interface: the model is named `analytic` and is the default for generate_pdf, generate_pdf_lnmu and get_model. Artifact identifiers above are internal provenance; no version selection is needed. Weights are unchanged.
+Superseded as the default in 0.7.0 by `mix3filF-v1` (see the top of this file); still loadable with `load_analytic_model(version="mix3-v1")`. Until 0.6.0: the model is named `analytic` and is the default for generate_pdf, generate_pdf_lnmu and get_model. Artifact identifiers above are internal provenance; no version selection is needed. Weights are unchanged.
