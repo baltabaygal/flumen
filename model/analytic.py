@@ -23,11 +23,12 @@ CKPT_ROOT = Path(__file__).resolve().parent / "checkpoints"
 #                  density x [1 - F(M_f, z)], referee point 4 of A&A aa63347-26).
 #   "mix3nofil-v1": comparison model (2026-11-30): mix3 recipe on the training set built WITHOUT filaments. Selectable only.
 #   "mix3nofil-v2": the same with the low-z VP ringing of the targets smoothed and left-guard rise tolerance 0.1 (removes the v1 plateau failures at z_s < 0.3; the smoothing itself is within seed noise). Selectable only.
+#   "mix3nofil-v3": v1 recipe on 4672 no-filament configs (+300 training-only configs at z_s 0.2-0.35) and left-guard rise tolerance 0.1; the version to use below z_s 0.5 (halves the 95th-percentile error at z_s 0.2-0.5). Selectable only.
 #   "mix3-v1":     the default of 0.5.0-0.6.0 (2026-10-26), filaments NOT corrected; kept, selectable by version.
 #   "silu-final-v2": 8-seed SiLU-conditioner ensemble (seeds 0-7), mix1 data (gauss + vp closures, z_s 0.2-12), train+validation (2026-10-23)
 #   "silu-final-v1": its first 4 seeds (0-3), identical weights (2026-10-23)
 ANALYTIC_VERSIONS = {"silu-final-v1": "analytic_silu_v1", "silu-final-v2": "analytic_silu_v2", "mix3-v1": "analytic_mix3_v1",
-                     "mix3filF-v1": "analytic_mix3filF_v1", "mix3nofil-v1": "analytic_mix3nofil_v1", "mix3nofil-v2": "analytic_mix3nofil_v2",
+                     "mix3filF-v1": "analytic_mix3filF_v1", "mix3nofil-v1": "analytic_mix3nofil_v1", "mix3nofil-v2": "analytic_mix3nofil_v2", "mix3nofil-v3": "analytic_mix3nofil_v3",
                      "analytic": "analytic_mix3filF_v1"}
 DEFAULT_ARTIFACT_VERSION = "mix3filF-v1"     # the artifact behind the "analytic" alias
 DEFAULT_VERSION = "analytic"
@@ -37,7 +38,7 @@ _ACT = {"silu": nn.SiLU}                      # the released conditioner (a ReLU
 # silu-final-v1 keeps 0 (bit-for-bit as released); silu-final-v2 uses 1e-2: with 8 seeds one member (s5) has a ~4e-3 ripple at the top of the peak, which the
 # zero-tolerance test read as a rise, anchoring the guard at the peak and adding 100-200% mass in ~1.2% of configurations.
 # analytic_mix3nofil_v2: 0.1 (2026-11-30): the no-filament PDF has a very steep left wall; the flow ripples beside it and with 0 or 1e-2 the guard anchored an edge law at the peak.
-RISE_TOL_BY_CKPT = {"analytic_silu_v1": 0.0, "analytic_silu_v2": 1e-2, "analytic_mix3nofil_v2": 0.1}
+RISE_TOL_BY_CKPT = {"analytic_silu_v1": 0.0, "analytic_silu_v2": 1e-2, "analytic_mix3nofil_v2": 0.1, "analytic_mix3nofil_v3": 0.1}
 GUARD_EPS = 1e-3           # |dM| bound of the optional mass-conserving guard fallback (guard="auto")
 
 AXES = ("z_s", "h", "Om", "sigma8", "Ob", "ns", "zeq", "Ok", "w0", "wa")

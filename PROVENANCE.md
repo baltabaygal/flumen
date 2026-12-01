@@ -1,5 +1,27 @@
 # Provenance: Production Model v3
 
+## Analytic backend mix3nofil-v3: trained without filaments, extra low-z_s training data (selectable, installed 2026-12-01)
+
+`load_analytic_model(version="mix3nofil-v3")`, `model/checkpoints/analytic_mix3nofil_v3/`. Not the default. This is the no-filament version to use
+below z_s 0.5. Differences from `mix3nofil-v1` (recipe unchanged: `learning/run_mix3nofilx.sh`, seeds 0-7, train-only, SiLU body):
+
+- **Training data**: v1's 4,372 configurations plus 300 extra training-only no-filament configurations at z_s 0.2-0.35 (126 below 0.25, 93 at 0.25-0.3, 81 at
+  0.3-0.35; `experiments/lowz_extra/design_ext3.json`, regenerated on the KBFI cluster 2026-12-01, same chain and source hash). Validation and test sets are
+  unchanged. Training configs below z_s 0.3: 268 (v1: 49). Eleven of the extra configurations had broken tails (VP-inversion ringing, the failure of config 4171
+  in v1); their right flank is replaced by a spline in ln P (max change 4.4e-4 of the peak). No other smoothing.
+- **Left-guard rise tolerance 0.1** (as v2; `RISE_TOL_BY_CKPT`).
+- **Export check**: `learning/verify_mix3nofilx_flumen.py --installed`: equal to the training-side emulator to 1e-15 of the peak and 3.9e-12 in N10.
+  Goldens: `evaluation/analytic_mix3nofil_v3_goldens.json`; tests in `evaluation/test_analytic_mix3nofil_v3.py`.
+- **Validation accuracy** (1,087 configs, own targets, rise tolerance 0.1; median / 95th percentile / maximum of max error as % of the peak; mix3filF, then the
+  two independent 8-seed ensembles of the v1 recipe in brackets): all 0.91 / 5.7 / 22 (0.52 / 2.8 / 46; 0.84 and 0.93 / 7.5 and 7.1 / 62 and 53);
+  z_s 0.2-0.3 8.0 / 21 / 22 (5.4 / 26 / 46; 14.1 and 13.2 / 44 and 41 / 62 and 53); 0.3-0.5 4.5 / 12 / 17 (2.4 / 12 / 21; 5.0 and 7.2); 0.5-0.7 3.1 / 14 / 19
+  (1.3 / 5.3 / 7.5); 0.7-1.0 2.3 / 8.8 / 14 (1.1 / 2.9 / 3.6); 1.0-1.5 1.4 / 5.3 / 11 (0.8 / 3.1 / 4.1); above 1.5 0.83 / 1.7 / 13 (0.47 / 1.0 / 5.5).
+  Single seeds at z_s 0.2-0.3: 14.4 +- 4.5 against 21.2 +- 8.8 for v1 (difference -6.8, standard error 3.5). Above z_s 1.0 there is no gain and a hint of a
+  regression (1.0-1.5 single seeds 3.5 +- 0.6 against 2.8 +- 0.6). Retraining noise between identical ensembles is up to 40 % of a band's median, so only the
+  z_s 0.2-0.3 gain and the smaller 95th-percentile and maximum errors below z_s 0.5 are clearly outside it. No test-split scoring.
+- **What is left at low z_s**: the no-filament PDF is nearly a step at the empty-beam bound (the peak lies 0.15 widths above it); a placement error of a few
+  hundredths of a width costs up to 20 % of the peak pointwise. Median error at z_s 0.2-0.3 is about 1.5 times the default's.
+
 ## Analytic backend mix3nofil-v2: trained without filaments, smoothed low-z targets (selectable, installed 2026-11-30)
 
 `load_analytic_model(version="mix3nofil-v2")`, `model/checkpoints/analytic_mix3nofil_v2/`. Not the default. Same no-filament training

@@ -1,0 +1,74 @@
+{
+  "version": "mix3nofil-v3",
+  "exported": "2026-12-01T18:53:59+0100",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "description": "mix3 recipe (8-seed SiLU ensemble + ctx, mixed Gaussian/VP targets, z_s 0.2-12, train-only, validation checkpoint selection) on the training set regenerated WITHOUT filaments (halos + ellipticity + subhalos + clustering; SGL_TS_CHAIN=-fil). 4672 configurations: the 4372 of v1 plus 300 extra training-only configurations at z_s 0.2-0.35 (tmp/nofil, experiments/lowz_extra/design_ext3.json); the right flank of 11 of the extra configurations (broken tails from VP-inversion ringing) is replaced by a spline fit. Left-guard rise tolerance 0.1.",
+  "chain": "-fil",
+  "excluded_ids": [],
+  "sources": {
+    "aggr2p_nofil": 4372,
+    "aggr2p_nofil_lowz": 289,
+    "aggr2p_nofil_lowz_sm": 11
+  },
+  "filament_overlap": {
+    "on": true,
+    "G_sha256": "14d407688744d951d06ec48274f1654e4fb17b3fd9ac541f4428abce0ea43f2c"
+  },
+  "filament_overlap_note": "Inert for this model: the chain is -fil and every configuration has N_fil = 0, so there is no filament density to correct. The record is the assembler's copy of the per-configuration info flag.",
+  "mixing_precision": "source-float32",
+  "rise_tol": 0.1,
+  "guard": "current",
+  "source_sha256": {
+    "learning/models/ctx_mix3nofilx.pt": "6817ec3a5fd15c1dd42325f2ef53735c6d1bbbc4e72a0be6fba8f3ec146ce882",
+    "learning/models/body_mix3nofilxsilu_s0.pt": "398dc54198ef2a26f87520ecbddf8d82716e8901e42686bd8a4cde47cc367c6d",
+    "learning/models/body_mix3nofilxsilu_s1.pt": "dff6ddce53fbee1bd71971132eeba9ffe3ad2021bc7aa7400f17978ad3c55d19",
+    "learning/models/body_mix3nofilxsilu_s2.pt": "7699a0069e253781a1fe654edc35a76b13a1830361a3c89d6e62190f4c83f9f1",
+    "learning/models/body_mix3nofilxsilu_s3.pt": "91cb95ec264ab424dd1fe76d1639dc09cc9318476f7c27d8cdce55aa2c0b822f",
+    "learning/models/body_mix3nofilxsilu_s4.pt": "dbea593976640397aa3dcb444edfd95277ba45fb4ca73a6f1f805ed7e19070d4",
+    "learning/models/body_mix3nofilxsilu_s5.pt": "1d0e4092d01cb6bffdddfed92c36fb088300f25b62f77c8c34fe5a6b23f3aad7",
+    "learning/models/body_mix3nofilxsilu_s6.pt": "6e56efd6ec1cd87aba15fc8573574605d76156ab6de8a85951a24e1a90d7ee28",
+    "learning/models/body_mix3nofilxsilu_s7.pt": "5b6876ad21eb98e343da89db29d016eee43751e44409f754eebec52965302e89"
+  },
+  "selected_epochs": {
+    "0": 580,
+    "1": 550,
+    "2": 400,
+    "3": 580,
+    "4": 570,
+    "5": 840,
+    "6": 530,
+    "7": 640
+  },
+  "dataset_sha256": {
+    "body_mix3nofilx.npz": "a05c6eabd9e0117f0e373bac0e70ec33385519caf51da8ca69850ee2930a5360",
+    "assembled_mix3nofilx.npz": "0b6373a2dbed309da840f11aab729a89100cd5e9bc08983bc0e3bd2bc818a0fb"
+  },
+  "code": "stochastic_wl_analytic feat/nofil-training; data training_out/aggr2p_nofil (manivald, 2026-11-27) + aggr2p_nofil_lowz (300 extra low-z configs, 2026-12-01) + aggr2p_nofil_lowz_sm (11 smoothed)",
+  "supersedes": null,
+  "default": false,
+  "limitations": [
+    "No filaments: a model variant requested for comparison, not the FLUMEN default (mix3filF-v1).",
+    "z_s < 0.5 depends on the r200 halo-edge choice.",
+    "Training set: 2497 train / 1087 validation / 1088 test (validation and test identical to mix3nofil-v1); 268 train configurations below z_s 0.3 (v1: 49). Eleven extra configurations (ids 4631 4648 4712 4719 4760 4793 4809 4812 4834 4874 4908) had broken tails (VP-inversion ringing, as config 4171 in v1); their right flank (to ln mu 0.25) is replaced by a cubic spline in ln P (max change 4.4e-4 of the peak; tmp/nofil/smooth_lowz.py), as config 4171 in v1. No other smoothing.",
+    "Left guard: rise tolerance 0.1 in ln P (older versions: 0 or 1e-2). The no-filament PDF has a left wall about 3x steeper than filF's; the flow ripples next to it, and with a tighter tolerance the guard anchored an edge law at the peak (plateau or ramp, up to 56% of the peak).",
+    "Sharp left wall at low z_s: the pointwise error is the wall slope times a placement error of a few hundredths of a width, up to about 50% of the peak.",
+    "Lower-edge negativity of the Gaussian closure is larger than with filaments (395 vs 96 configs below -1e-5 of the peak); handled by the assembler's edge cleaning.",
+    "Context-predictor errors about 1.6x those of mix3filF-v1 (ln s test median 4.7e-3 vs 3.0e-3).",
+    "Validation emulation accuracy (8-seed ensemble, 1087 configs, rise_tol 0.1; median / p95 / max of max|dP|/peak; mix3filF and the two independent v1 ensembles in brackets): all 0.91 / 5.7 / 22% (0.52 / 2.8 / 46%; 0.84 and 0.93 / 7.5 and 7.1 / 62 and 53%); z_s 0.2-0.3 8.0 / 21 / 22% (5.4 / 26 / 46%; 14.1 and 13.2 / 44 and 41 / 62 and 53%); 0.3-0.5 4.5 / 12 / 17% (2.4 / 12 / 21%; 5.0 and 7.2); 0.5-0.7 3.1 / 14 / 19% (1.3 / 5.3 / 7.5%); 0.7-1.0 2.3 / 8.8 / 14% (1.1 / 2.9 / 3.6%); 1.0-1.5 1.4 / 5.3 / 11% (0.8 / 3.1 / 4.1%); above 1.5 0.83 / 1.7 / 13% (0.47 / 1.0 / 5.5%). Retraining noise between identical 8-seed ensembles is up to 40% of a band's median.",
+    "Scored on validation; no test scoring."
+  ],
+  "records": [
+    "stochastic_wl_analytic/tmp/nofil/HANDOFF.md",
+    "learning/run_mix3nofilx.sh",
+    "tmp/nofil/eval_x.json"
+  ]
+}

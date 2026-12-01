@@ -22,9 +22,12 @@ plateau or ramp left of the peak). Whether the smoothed targets help is not sett
 two independently trained 8-seed v1 ensembles differ by up to 40% in a redshift band
 (z_s 0.3–0.5: 5.0% and 7.2%), v2 lies inside or just below that spread below z_s 0.5,
 is better above z_s 1.5 (0.53% against 0.77% and 0.86%) and worse at z_s 0.7–1.0, and a
-16-seed v1 ensemble matches v2 overall (0.60% against 0.61%). At low redshift both are
-about twice as inaccurate as the default, because the no-filament PDF has a very steep
-left wall.
+16-seed v1 ensemble matches v2 overall (0.60% against 0.61%). `version="mix3nofil-v3"`
+adds 300 extra training configurations at z_s 0.2–0.35 and is the version to use below
+z_s 0.5: at z_s 0.2–0.3 its validation median error is 8.0% of the peak (v1 and its
+retraining: 14.1% and 13.2%; default 5.4%) and the 95th percentile and worst case are about
+half of v1's (21% and 22%, against 41–44% and 53–62%). Above z_s 1 it is no better than v1.
+The remaining low-redshift error comes from the very steep left wall of the no-filament PDF.
 
 ## Inputs
 
